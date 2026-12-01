@@ -2,7 +2,7 @@
 
 ## CV PDF
 
-Đặt file CV PDF của bạn tại `public/cv-hoang-nhan.pdf`. Nút `Xem CV` trên portfolio sẽ mở file này trong tab mới.
+Nút `Xem CV` mở file PDF được cấu hình trong `PROFILE.socials.cv` ở `src/components/Portfolio.tsx`. File hiện tại là `public/[en] CV-PhanNguyenHoangNhan.pdf`; nếu đổi tên hoặc thay CV, hãy cập nhật cả đường dẫn trong cấu hình này.
 
 ## Chat AI
 

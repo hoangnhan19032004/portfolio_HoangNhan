@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import Link from "next/link";
 import {
   ArrowLeft,
   BarChart3,
@@ -447,13 +448,13 @@ export default function AdminPage() {
     <main className="admin-shell min-h-screen">
       <div className="flex min-h-screen">
         <aside className={`admin-sidebar fixed inset-y-0 left-0 z-40 flex w-[270px] flex-col p-5 transition-transform lg:static lg:translate-x-0 ${sidebarOpen ? "translate-x-0" : "-translate-x-full"}`}>
-          <a href="/" className="flex items-center gap-3 rounded-xl">
+          <Link href="/" className="flex items-center gap-3 rounded-xl">
             <div className="admin-icon rounded-xl p-2.5"><Sparkles className="h-4 w-4" /></div>
             <div>
               <p className="admin-heading text-sm font-black">CodeWithHN</p>
               <p className="admin-muted text-[10px] uppercase tracking-[0.2em]">Admin workspace</p>
             </div>
-          </a>
+          </Link>
 
           <div className="admin-sidebar-note mt-10 rounded-2xl p-4">
             <div className="flex items-center justify-between">
@@ -476,9 +477,9 @@ export default function AdminPage() {
                 {unreadIds.size > 0 ? unreadIds.size : pendingCount}
               </span>
             </button>
-            <a href="/" className="admin-nav flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-semibold">
+            <Link href="/" className="admin-nav flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-semibold">
               <BarChart3 className="h-4 w-4" /> Xem portfolio
-            </a>
+            </Link>
           </nav>
 
           <div className="mt-auto">

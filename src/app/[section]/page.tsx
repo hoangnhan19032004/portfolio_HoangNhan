@@ -9,6 +9,13 @@ type SectionPageProps = {
 };
 
 const SECTIONS: Section[] = ["home", "projects", "experience", "technologies", "contact"];
+const SECTION_TITLES: Record<Section, string> = {
+  home: "Trang chủ",
+  projects: "Dự án",
+  experience: "Kinh nghiệm",
+  technologies: "Công nghệ",
+  contact: "Liên hệ",
+};
 
 export function generateStaticParams() {
   return SECTIONS.map((section) => ({ section }));
@@ -19,7 +26,7 @@ export async function generateMetadata({ params }: SectionPageProps): Promise<Me
   if (!SECTIONS.includes(section as Section)) notFound();
 
   return {
-    title: section === "home" ? "Trang chủ" : section,
+    title: SECTION_TITLES[section as Section],
     alternates: {
       canonical: `/${section}`,
     },

@@ -1,4 +1,5 @@
 import React, { useEffect } from "react";
+import Link from "next/link";
 import { motion } from "framer-motion";
 
 const NotFound404: React.FC = () => {
@@ -52,7 +53,7 @@ const NotFound404: React.FC = () => {
           </p>
 
           <div className="pt-4">
-            <a
+            <Link
               href="/"
               className="inline-flex items-center gap-2 rounded-2xl px-5 py-3 font-medium shadow-lg shadow-black/20 ring-1 ring-white/10 hover:ring-white/20 transition focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400/60 bg-zinc-800/70 hover:bg-zinc-700/60 backdrop-blur"
             >
@@ -66,7 +67,7 @@ const NotFound404: React.FC = () => {
                 <path d="M11.47 3.84a.75.75 0 0 1 1.06 0l8.25 8.25a.75.75 0 1 1-1.06 1.06L20 12.53V20a2 2 0 0 1-2 2h-3a1 1 0 0 1-1-1v-4a2 2 0 0 0-2-2 2 2 0 0 0-2 2v4a1 1 0 0 1-1 1H6a2 2 0 0 1-2-2v-7.47l-.72.72a.75.75 0 1 1-1.06-1.06l8.25-8.25Z" />
               </svg>
               Go to Home
-            </a>
+            </Link>
           </div>
         </motion.div>
 

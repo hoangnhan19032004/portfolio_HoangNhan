@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import Link from "next/link";
 import {
   ArrowLeft,
   ArrowRight,
@@ -89,9 +90,9 @@ export default function ProjectCaseStudy({ project }: { project: Project }) {
     <main className="project-case-study-page min-h-dvh bg-slate-950 px-4 py-8 text-white sm:py-12">
       <article className="mx-auto max-w-5xl">
         <header className="mb-8 flex flex-wrap items-center justify-between gap-4">
-          <a href="/" className="text-sm font-bold tracking-[0.18em] text-white uppercase">
+          <Link href="/" className="text-sm font-bold tracking-[0.18em] text-white uppercase">
             CodeWithHN
-          </a>
+          </Link>
           <div className="flex items-center gap-2">
             <button
               type="button"
@@ -124,10 +125,10 @@ export default function ProjectCaseStudy({ project }: { project: Project }) {
           </div>
 
           <div className="p-5 sm:p-8 md:p-10">
-            <a href="/projects" className="inline-flex items-center gap-2 text-sm font-semibold text-sky-300 hover:text-sky-200">
+            <Link href="/projects" className="inline-flex items-center gap-2 text-sm font-semibold text-sky-300 hover:text-sky-200">
               <ArrowLeft className="h-4 w-4" />
               {copy.projects}
-            </a>
+            </Link>
             <h1 className="mt-5 text-3xl font-black tracking-tight text-white sm:text-4xl">
               {title}
             </h1>

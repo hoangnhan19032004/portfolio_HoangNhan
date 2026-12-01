@@ -2,6 +2,7 @@
 
 import React from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import {
@@ -33,6 +34,7 @@ import {
   User,
   X,
 } from "lucide-react";
+import { createPortal } from "react-dom";
 import {
   siBootstrap,
   siC,
@@ -368,9 +370,9 @@ function NavBar({
   return (
     <div className="site-navbar fixed left-0 right-0 top-0 z-50 border-b border-white/10 bg-slate-950/50 backdrop-blur-xl">
       <div className="site-navbar-inner mx-auto flex max-w-6xl items-center justify-between px-4 py-3">
-        <a href="/" className="text-lg font-semibold tracking-[0.2em] text-white uppercase">
+        <Link href="/" className="text-lg font-semibold tracking-[0.2em] text-white uppercase">
           {PROFILE.name}
-        </a>
+        </Link>
         <nav className="portfolio-nav" aria-label={locale === "vi" ? "Điều hướng chính" : "Main navigation"}>
           <Link className="nav-link" href="/home">{COPY[locale].navHome}</Link>
           <Link className="nav-link" href="/projects">{COPY[locale].navProjects}</Link>
@@ -413,9 +415,256 @@ function NavBar({
   );
 }
 
+type AssistantVoiceState = "idle" | "speaking" | "ended" | "unsupported" | "error";
+type AssistantSceneBounds = Pick<DOMRect, "left" | "top" | "width" | "height">;
+
+const PORTFOLIO_NARRATION = {
+  vi: "Xin chào, mình là trợ lý ảo của Hoàng Nhân. Đây là portfolio của Hoàng Nhân, một lập trình viên Full-Stack tại Thành phố Hồ Chí Minh. Bạn có thể khám phá các dự án tiêu biểu, kỹ năng và công nghệ như React, Next.js, Node.js, .NET và SQL. Nếu bạn đang tìm người cùng phát triển một sản phẩm mới, hãy xem các case study và gửi lời nhắn qua phần Liên hệ. Chúc bạn có trải nghiệm thú vị!",
+  en: "Hello, I'm Hoang Nhan's virtual assistant. Welcome to the portfolio of Hoang Nhan, a Full-Stack Developer based in Ho Chi Minh City. Explore selected projects, skills, and technologies including React, Next.js, Node.js, .NET, and SQL. If you're looking for a developer to build something new with, take a look at the project case studies and get in touch through the Contact section. Enjoy exploring!",
+} satisfies Record<Locale, string>;
+
+type AssistantIntroductionSnapshot = {
+  open: boolean;
+  locale: Locale;
+  voiceState: AssistantVoiceState;
+  sceneBounds: AssistantSceneBounds | null;
+};
+
+const CLOSED_ASSISTANT_INTRODUCTION: AssistantIntroductionSnapshot = {
+  open: false,
+  locale: "vi",
+  voiceState: "idle",
+  sceneBounds: null,
+};
+
+let assistantIntroductionSnapshot = CLOSED_ASSISTANT_INTRODUCTION;
+let assistantSpeechRequestId = 0;
+const assistantIntroductionListeners = new Set<() => void>();
+
+function subscribeToAssistantIntroduction(listener: () => void) {
+  assistantIntroductionListeners.add(listener);
+  return () => {
+    assistantIntroductionListeners.delete(listener);
+  };
+}
+
+function getAssistantIntroductionSnapshot() {
+  return assistantIntroductionSnapshot;
+}
+
+function updateAssistantIntroduction(patch: Partial<AssistantIntroductionSnapshot>) {
+  const next = { ...assistantIntroductionSnapshot, ...patch };
+  const currentBounds = assistantIntroductionSnapshot.sceneBounds;
+  const nextBounds = next.sceneBounds;
+  const sameBounds = currentBounds === nextBounds || (
+    currentBounds !== null &&
+    nextBounds !== null &&
+    currentBounds.left === nextBounds.left &&
+    currentBounds.top === nextBounds.top &&
+    currentBounds.width === nextBounds.width &&
+    currentBounds.height === nextBounds.height
+  );
+
+  if (
+    assistantIntroductionSnapshot.open === next.open &&
+    assistantIntroductionSnapshot.locale === next.locale &&
+    assistantIntroductionSnapshot.voiceState === next.voiceState &&
+    sameBounds
+  ) {
+    return;
+  }
+
+  assistantIntroductionSnapshot = next;
+  assistantIntroductionListeners.forEach((listener) => listener());
+}
+
+function startAssistantIntroduction(locale: Locale, sceneBounds: AssistantSceneBounds | null) {
+  if (!("speechSynthesis" in window) || typeof SpeechSynthesisUtterance === "undefined") {
+    updateAssistantIntroduction({ open: true, locale, sceneBounds, voiceState: "unsupported" });
+    return;
+  }
+
+  const requestId = ++assistantSpeechRequestId;
+  window.speechSynthesis.cancel();
+  const utterance = new SpeechSynthesisUtterance(PORTFOLIO_NARRATION[locale]);
+  utterance.lang = locale === "vi" ? "vi-VN" : "en-US";
+  utterance.rate = 0.94;
+  utterance.pitch = 1;
+  utterance.onstart = () => {
+    if (assistantSpeechRequestId === requestId) updateAssistantIntroduction({ voiceState: "speaking" });
+  };
+  utterance.onend = () => {
+    if (assistantSpeechRequestId === requestId) updateAssistantIntroduction({ voiceState: "ended" });
+  };
+  utterance.onerror = () => {
+    if (assistantSpeechRequestId === requestId) updateAssistantIntroduction({ voiceState: "error" });
+  };
+
+  updateAssistantIntroduction({ open: true, locale, sceneBounds, voiceState: "speaking" });
+  window.speechSynthesis.speak(utterance);
+}
+
+function closeAssistantIntroduction() {
+  assistantSpeechRequestId += 1;
+  if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+  updateAssistantIntroduction({ open: false, voiceState: "idle", sceneBounds: null });
+}
+
+function AssistantIntroExperience({
+  open,
+  locale,
+  voiceState,
+  sceneBounds,
+  onClose,
+}: {
+  open: boolean;
+  locale: Locale;
+  voiceState: AssistantVoiceState;
+  sceneBounds: AssistantSceneBounds | null;
+  onClose: () => void;
+}) {
+  const dialogRef = React.useRef<HTMLElement>(null);
+  const prefersReducedMotion = useReducedMotion();
+
+  React.useEffect(() => {
+    if (!open) return;
+
+    const previousFocus = document.activeElement;
+    const dialog = dialogRef.current;
+    dialog?.focus();
+
+    return () => {
+      if (
+        previousFocus instanceof HTMLElement &&
+        (document.activeElement === dialog || document.activeElement === document.body)
+      ) {
+        previousFocus.focus();
+      }
+    };
+  }, [open]);
+
+  React.useEffect(() => {
+    if (!open) return;
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      event.preventDefault();
+      onClose();
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+    return () => {
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [onClose, open]);
+
+  const voiceStatus = {
+    idle: locale === "vi" ? "Trợ lý đã sẵn sàng" : "The assistant is ready",
+    speaking: locale === "vi" ? "Trợ lý đang giới thiệu portfolio" : "The assistant is introducing the portfolio",
+    ended: locale === "vi" ? "Đã phát xong lời giới thiệu" : "Introduction finished",
+    unsupported: locale === "vi" ? "Trình duyệt này chưa hỗ trợ giọng đọc" : "Speech is not supported in this browser",
+    error: locale === "vi" ? "Không thể phát giọng đọc lúc này" : "Voice playback is unavailable right now",
+  }[voiceState];
+
+  return (
+    <AnimatePresence>
+      {open && (
+        <motion.div
+          className="assistant-intro-overlay"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: prefersReducedMotion ? 0.12 : 0.32 }}
+          style={{ pointerEvents: "none" }}
+        >
+          <motion.section
+            ref={dialogRef}
+            className="assistant-intro-dialog"
+            role="dialog"
+            aria-modal="false"
+            aria-label={locale === "vi" ? "Trợ lý ảo 3D của Hoàng Nhân" : "Hoang Nhan's 3D virtual assistant"}
+            tabIndex={-1}
+            onClick={onClose}
+          >
+            <span className="sr-only" role="status" aria-live="polite">{voiceStatus}</span>
+
+            <div
+              className="assistant-intro-visual"
+              style={{
+                ...(sceneBounds ? {
+                  left: `${sceneBounds.left}px`,
+                  top: `${sceneBounds.top}px`,
+                  width: `${sceneBounds.width}px`,
+                  height: `${sceneBounds.height}px`,
+                } : {}),
+                pointerEvents: sceneBounds ? "auto" : "none",
+              }}
+              aria-hidden="true"
+            >
+              <motion.div
+                className="assistant-character-stage"
+                initial={prefersReducedMotion ? false : {
+                  opacity: 0,
+                  scale: 0.84,
+                  y: 22,
+                  rotateX: 7,
+                  rotateY: -12,
+                }}
+                animate={{ opacity: 1, scale: 1, y: 0, rotateX: 0, rotateY: 0 }}
+                transition={prefersReducedMotion
+                  ? { duration: 0 }
+                  : { type: "spring", stiffness: 190, damping: 24, mass: 0.85 }}
+              >
+                <div
+                  className={`assistant-3d-composition ${voiceState === "speaking" ? "assistant-avatar-speaking" : ""}`}
+                  style={{
+                    "--assistant-character-scale": Math.min(
+                      sceneBounds ? sceneBounds.width / 360 : 1,
+                      sceneBounds ? sceneBounds.height / 300 : 1,
+                    ) * 0.94,
+                  } as React.CSSProperties}
+                >
+                  <div className="assistant-hologram" aria-hidden="true">
+                    <div className="assistant-hologram-toolbar"><i /><i /><i /></div>
+                    <div className="assistant-hologram-lines"><i /><i /><i /><i /><i /></div>
+                    <svg className="assistant-hologram-blueprint" viewBox="0 0 140 86">
+                      <path d="M9 65 34 44l19 11 25-31 23 23 28-29" />
+                      <path d="M11 75h119M17 15v60" />
+                      <circle cx="34" cy="44" r="3" />
+                      <circle cx="78" cy="24" r="3" />
+                      <circle cx="101" cy="47" r="3" />
+                      <path d="m73 64 11-11 11 11-11 11-11-11Zm-42-34 9-9 9 9-9 9-9-9Z" />
+                    </svg>
+                    <div className="assistant-hologram-base" />
+                  </div>
+
+                  <Image
+                    className="assistant-robot-art"
+                    src="/images/assistant-robot-pixabay-9716649.png"
+                    alt=""
+                    width={640}
+                    height={426}
+                    draggable={false}
+                    sizes="420px"
+                  />
+                </div>
+              </motion.div>
+            </div>
+          </motion.section>
+        </motion.div>
+      )}
+    </AnimatePresence>
+  );
+}
+
 function Hero({ locale }: { locale: Locale }) {
   const copy = COPY[locale];
-  const [skillsFlipped, setSkillsFlipped] = React.useState(false);
+  const assistantIntroduction = React.useSyncExternalStore(
+    subscribeToAssistantIntroduction,
+    getAssistantIntroductionSnapshot,
+    () => CLOSED_ASSISTANT_INTRODUCTION,
+  );
+  const [portalRoot, setPortalRoot] = React.useState<HTMLElement | null>(null);
   const [skillsPullY, setSkillsPullY] = React.useState(0);
   const [isSkillsPulling, setIsSkillsPulling] = React.useState(false);
   const [skillsHidden, setSkillsHidden] = React.useState(false);
@@ -447,12 +696,23 @@ function Hero({ locale }: { locale: Locale }) {
   );
 
   React.useEffect(() => {
-    const handleEscape = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setSkillsFlipped(false);
-    };
-    window.addEventListener("keydown", handleEscape);
-    return () => window.removeEventListener("keydown", handleEscape);
+    setPortalRoot(document.body);
   }, []);
+
+  const toggleAssistantIntroduction = React.useCallback(() => {
+    if (skillsHidden) return;
+    if (assistantIntroduction.open) {
+      closeAssistantIntroduction();
+    } else {
+      const card = skillsCardTrack.current?.querySelector(".skills-dashboard-card");
+      let sceneBounds: AssistantSceneBounds | null = null;
+      if (card instanceof HTMLElement) {
+        const { left, top, width, height } = card.getBoundingClientRect();
+        sceneBounds = { left, top, width, height };
+      }
+      startAssistantIntroduction(locale, sceneBounds);
+    }
+  }, [assistantIntroduction.open, locale, skillsHidden]);
 
   React.useEffect(() => {
     const card = skillsCardTrack.current?.querySelector(".skills-dashboard-card");
@@ -469,7 +729,31 @@ function Hero({ locale }: { locale: Locale }) {
     };
   }, []);
 
+  React.useEffect(() => {
+    if (!assistantIntroduction.open) return;
+
+    const card = skillsCardTrack.current?.querySelector(".skills-dashboard-card");
+    if (!(card instanceof HTMLElement)) return;
+
+    const updateSceneBounds = () => {
+      const { left, top, width, height } = card.getBoundingClientRect();
+      updateAssistantIntroduction({ sceneBounds: { left, top, width, height } });
+    };
+    const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(updateSceneBounds);
+    observer?.observe(card);
+    window.addEventListener("resize", updateSceneBounds);
+    window.addEventListener("scroll", updateSceneBounds, { passive: true });
+    updateSceneBounds();
+
+    return () => {
+      observer?.disconnect();
+      window.removeEventListener("resize", updateSceneBounds);
+      window.removeEventListener("scroll", updateSceneBounds);
+    };
+  }, [assistantIntroduction.open]);
+
   return (
+    <>
     <section id="home" className="portfolio-section hero-section relative overflow-hidden pb-20 pt-28 md:pt-32">
       <div className="mx-auto max-w-6xl px-4">
         <motion.div
@@ -647,21 +931,19 @@ function Hero({ locale }: { locale: Locale }) {
                 style={skillsCardHeight > 0 ? { height: `${skillsCardHeight}px` } : undefined}
               >
               <Card
-                className="hero-skills-card hero-console skills-dashboard-card relative overflow-hidden"
+                className={`hero-skills-card hero-console skills-dashboard-card relative overflow-hidden ${assistantIntroduction.open ? "skills-assistant-open" : ""}`}
                 role="button"
-                tabIndex={skillsHidden ? -1 : 0}
-                aria-hidden={skillsHidden}
-                aria-label={skillsFlipped
-                  ? (locale === "vi" ? "Lật lại mặt kỹ năng" : "Flip back to the skills overview")
-                  : (locale === "vi" ? "Lật bảng kỹ năng để xem trợ lý AI 3D" : "Flip skills dashboard to see the 3D AI assistant")}
-                aria-pressed={skillsFlipped}
-                onClick={() => {
-                  if (!skillsHidden) setSkillsFlipped((flipped) => !flipped);
-                }}
+                tabIndex={skillsHidden || assistantIntroduction.open ? -1 : 0}
+                aria-hidden={skillsHidden || assistantIntroduction.open}
+                aria-label={assistantIntroduction.open
+                  ? (locale === "vi" ? "Đóng phần giới thiệu và quay lại bảng kỹ năng" : "Close the assistant introduction and return to skills")
+                  : (locale === "vi" ? "Mở phần giới thiệu trợ lý ảo 3D" : "Open the 3D virtual assistant introduction")}
+                aria-pressed={assistantIntroduction.open}
+                onClick={toggleAssistantIntroduction}
                 onKeyDown={(event) => {
                   if (event.key === "Enter" || event.key === " ") {
                     event.preventDefault();
-                    setSkillsFlipped((flipped) => !flipped);
+                    toggleAssistantIntroduction();
                   }
                 }}
                 onPointerMove={(event) => {
@@ -681,7 +963,7 @@ function Hero({ locale }: { locale: Locale }) {
                   event.currentTarget.style.setProperty("--skills-glow-y", "50%");
                 }}
               >
-                <div className={`skills-flip-inner ${skillsFlipped ? "is-flipped" : ""}`}>
+                <div className={`skills-flip-inner ${assistantIntroduction.open ? "is-flipped" : ""}`}>
               <CardContent className="skills-dashboard-content skills-card-face skills-card-front">
                 <header className="skills-dashboard-header">
                   <div className="skills-dashboard-title">
@@ -750,48 +1032,17 @@ function Hero({ locale }: { locale: Locale }) {
                 </footer>
               </CardContent>
               <div className="skills-card-face skills-card-back">
-                <div className="skills-card-back-heading">
-                  <div>
-                    <span className="skills-ai-kicker">AI ASSISTANT / HN</span>
-                    <h3>{locale === "vi" ? "Trợ lý ảo của mình" : "My AI assistant"}</h3>
-                    <p>
-                      {locale === "vi"
-                        ? "Đại diện số luôn sẵn sàng hỗ trợ bạn."
-                        : "A digital representative, ready to help you."}
-                    </p>
-                  </div>
-                  <span className="skills-dashboard-status"><span aria-hidden="true" /> ONLINE</span>
+                <div className="skills-back-orbit" aria-hidden="true">
+                  <Bot />
                 </div>
-                <div className="skills-card-character-stage" aria-hidden="true">
-                  <div className="skills-ai-grid" />
-                  <div className="skills-ai-orbit skills-ai-orbit-one" />
-                  <div className="skills-ai-orbit skills-ai-orbit-two" />
-                  <div className="skills-ai-particle skills-ai-particle-one" />
-                  <div className="skills-ai-particle skills-ai-particle-two" />
-                  <div className="skills-ai-shadow" />
-                  <div className="skills-ai-character">
-                    <div className="skills-ai-antenna"><span /></div>
-                    <div className="skills-ai-head">
-                      <div className="skills-ai-ear skills-ai-ear-left" />
-                      <div className="skills-ai-ear skills-ai-ear-right" />
-                      <div className="skills-ai-face">
-                        <span className="skills-ai-eye skills-ai-eye-left" />
-                        <span className="skills-ai-eye skills-ai-eye-right" />
-                        <span className="skills-ai-mouth" />
-                      </div>
-                    </div>
-                    <div className="skills-ai-neck" />
-                    <div className="skills-ai-body">
-                      <div className="skills-ai-core"><Cpu /></div>
-                      <div className="skills-ai-arm skills-ai-arm-left"><span /></div>
-                      <div className="skills-ai-arm skills-ai-arm-right"><span /></div>
-                    </div>
-                  </div>
-                </div>
-                <div className="skills-card-back-footer">
-                  <span><i /> {locale === "vi" ? "ĐANG KẾT NỐI" : "CONNECTED"}</span>
-                  <span>{locale === "vi" ? "NHẤN ĐỂ QUAY LẠI" : "TAP TO RETURN"}</span>
-                </div>
+                <span className="skills-back-kicker">AI EXPERIENCE / HN</span>
+                <h3>{locale === "vi" ? "Trợ lý ảo đang chờ bạn" : "Your virtual guide is ready"}</h3>
+                <p>
+                  {locale === "vi"
+                    ? "Màn giới thiệu 3D đang mở bên ngoài bảng kỹ năng."
+                    : "The 3D introduction is open outside the skills dashboard."}
+                </p>
+                <span className="skills-back-status"><i /> {locale === "vi" ? "ĐANG KẾT NỐI" : "CONNECTED"}</span>
               </div>
                 </div>
               </Card>
@@ -801,6 +1052,17 @@ function Hero({ locale }: { locale: Locale }) {
         </motion.div>
       </div>
     </section>
+    {portalRoot && createPortal(
+      <AssistantIntroExperience
+        open={assistantIntroduction.open}
+        locale={assistantIntroduction.locale}
+        voiceState={assistantIntroduction.voiceState}
+        sceneBounds={assistantIntroduction.sceneBounds}
+        onClose={closeAssistantIntroduction}
+      />,
+      portalRoot,
+    )}
+    </>
   );
 }
 
@@ -1460,8 +1722,10 @@ function ChatWidget({ locale }: { locale: Locale }) {
   const [messages, setMessages] = React.useState<ChatMessage[]>([]);
   const [lastUserAt, setLastUserAt] = React.useState<number | null>(null);
   const [warningAt, setWarningAt] = React.useState<number | null>(null);
+  const [closeRetryAt, setCloseRetryAt] = React.useState<number | null>(null);
   const [showBackToTop, setShowBackToTop] = React.useState(false);
   const closingSessionId = React.useRef<string | null>(null);
+  const closeRetryCount = React.useRef(0);
   const warningWriteKey = React.useRef<string | null>(null);
 
   const resetSession = React.useCallback((sessionId: string) => {
@@ -1474,6 +1738,8 @@ function ChatWidget({ locale }: { locale: Locale }) {
     setInput("");
     setLastUserAt(null);
     setWarningAt(null);
+    setCloseRetryAt(null);
+    closeRetryCount.current = 0;
     warningWriteKey.current = null;
     setIsLoading(false);
     setQuestionStatus(copy.chatEnded);
@@ -1515,8 +1781,8 @@ function ChatWidget({ locale }: { locale: Locale }) {
     const checkReply = async () => {
       try {
         const response = await fetch(`/api/questions?id=${encodeURIComponent(questionSession.id)}&token=${encodeURIComponent(questionSession.token)}`);
-        if (!response.ok) return;
         const data = await response.json();
+        if (!response.ok) throw new Error(data.error || copy.chatSaveError);
         if (data.status === "closed") {
           resetSession(questionSession.id);
           return;
@@ -1531,14 +1797,15 @@ function ChatWidget({ locale }: { locale: Locale }) {
             setLastUserAt(timing.warningAt === null ? timing.lastUserAt : null);
           }
         }
-      } catch {
+      } catch (error) {
+        setQuestionStatus(error instanceof Error ? error.message : copy.chatSaveError);
       }
     };
 
     checkReply();
     const interval = window.setInterval(checkReply, 3000);
     return () => window.clearInterval(interval);
-  }, [isLoading, questionSession, resetSession]);
+  }, [copy.chatSaveError, isLoading, questionSession, resetSession]);
 
   const activateInactivityWarning = React.useCallback(async (
     session: { id: string; token: string },
@@ -1598,11 +1865,21 @@ function ChatWidget({ locale }: { locale: Locale }) {
       if (data.closed) {
         resetSession(session.id);
       } else {
+        closeRetryCount.current = 0;
+        setCloseRetryAt(null);
         setWarningAt(null);
       }
-    } catch {
-      resetSession(session.id);
-      setQuestionStatus(copy.chatSaveError);
+    } catch (error) {
+      setQuestionStatus(error instanceof Error ? error.message : copy.chatSaveError);
+      if (closeRetryCount.current === 0) {
+        closeRetryCount.current = 1;
+        setCloseRetryAt(Date.now() + 5_000);
+      } else {
+        closeRetryCount.current = 0;
+        setCloseRetryAt(null);
+        setWarningAt(null);
+        setLastUserAt(null);
+      }
     } finally {
       closingSessionId.current = null;
     }
@@ -1611,7 +1888,8 @@ function ChatWidget({ locale }: { locale: Locale }) {
   React.useEffect(() => {
     if (!questionSession) return;
     if (warningAt !== null) {
-      const remaining = warningAt + idleTimeout - Date.now();
+      const closeAt = closeRetryAt ?? warningAt + idleTimeout;
+      const remaining = closeAt - Date.now();
       const timeout = window.setTimeout(
         () => void endIdleSession(questionSession, warningAt),
         Math.max(remaining, 0),
@@ -1626,7 +1904,7 @@ function ChatWidget({ locale }: { locale: Locale }) {
       );
       return () => window.clearTimeout(timeout);
     }
-  }, [activateInactivityWarning, endIdleSession, idleTimeout, lastUserAt, messages, questionSession, warningAt, warningDelay]);
+  }, [activateInactivityWarning, closeRetryAt, endIdleSession, idleTimeout, lastUserAt, messages, questionSession, warningAt, warningDelay]);
 
   const startSession = async (event: React.FormEvent) => {
     event.preventDefault();
@@ -1648,6 +1926,8 @@ function ChatWidget({ locale }: { locale: Locale }) {
         throw new Error(locale === "en" ? "Unable to start the chat. Please try again later." : data.error || "Không thể bắt đầu phiên chat.");
       }
       const session = { id: data.id as string, token: data.token as string };
+      closeRetryCount.current = 0;
+      setCloseRetryAt(null);
       setQuestionSession(session);
       setMessages([]);
       setLastUserAt(null);
@@ -1670,6 +1950,8 @@ function ChatWidget({ locale }: { locale: Locale }) {
     setIsLoading(true);
     setLastUserAt(null);
     setWarningAt(null);
+    closeRetryCount.current = 0;
+    setCloseRetryAt(null);
 
     try {
       const visitorMessages = await saveMessage(questionSession, "user", content);
@@ -1831,10 +2113,10 @@ function PortfolioEntry({
       <div className="entry-ambient entry-ambient-two" aria-hidden="true" />
 
       <header className="entry-header">
-        <a href="/" className="entry-brand" aria-label="CodeWithHN home">
+        <Link href="/" className="entry-brand" aria-label="CodeWithHN home">
           <span className="entry-brand-mark"><Code2 className="h-4 w-4" /></span>
           <span>CODEWITHHN</span>
-        </a>
+        </Link>
         <div className="entry-header-meta">
           <span className="entry-header-status"><i /> {locale === "vi" ? "PORTFOLIO TƯƠNG TÁC" : "INTERACTIVE PORTFOLIO"}</span>
           <button
