@@ -2219,7 +2219,7 @@ function PortfolioEntry({
       initial={false}
       animate={{ opacity: 1 }}
       exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, scale: 1.025 }}
-      transition={{ duration: prefersReducedMotion ? 0.12 : 0.45, ease: [0.22, 1, 0.36, 1] }}
+      transition={{ duration: prefersReducedMotion ? 0.12 : 0.65, ease: [0.22, 1, 0.36, 1] }}
     >
       <div className="entry-backdrop-grid" aria-hidden="true" />
       <div className="entry-ambient entry-ambient-one" aria-hidden="true" />
@@ -2381,7 +2381,7 @@ export default function Portfolio({ initialSection }: { initialSection?: Portfol
           className="portfolio-shell min-h-dvh bg-slate-950 text-white selection:bg-sky-500/30 selection:text-white"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
-          transition={{ duration: 0.35 }}
+          transition={{ duration: 0.5 }}
         >
           <NavBar locale={locale} onLocaleChange={changeLocale} />
           <main className="relative">
