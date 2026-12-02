@@ -216,11 +216,7 @@ const COPY = {
     demo: "Xem demo",
     source: "Mã nguồn",
     experience: "Kinh nghiệm",
-    experienceSubtitle: "Học hỏi liên tục & tạo ra giá trị",
-    experienceNow: "2024 – Hiện tại",
-    experienceNowDescription: "Xây dựng ứng dụng web thương mại điện tử, kiến trúc API, tối ưu hiệu năng & bảo mật.",
-    experiencePrevious: "2023 – 2024",
-    experiencePreviousDescription: "Thiết kế UI/UX, xây dựng component library dùng lại, SSR/ISR với Next.js.",
+    experienceSubtitle: "Hành trình từ dự án thực tế đến môi trường doanh nghiệp",
     contactTitle: "Liên hệ hợp tác",
     contactSubtitle: "Mình sẽ phản hồi trong 24h",
     contactDescription: "Bạn có dự án thú vị, cần tư vấn kiến trúc hay tối ưu hệ thống? Hãy nhắn mình nhé.",
@@ -289,11 +285,7 @@ const COPY = {
     demo: "Live demo",
     source: "Source code",
     experience: "Experience",
-    experienceSubtitle: "Continuous learning & creating value",
-    experienceNow: "2024 – Present",
-    experienceNowDescription: "Building e-commerce web apps and APIs, with a focus on performance and security.",
-    experiencePrevious: "2023 – 2024",
-    experiencePreviousDescription: "Designed UI/UX, built reusable component libraries, and worked with SSR/ISR in Next.js.",
+    experienceSubtitle: "From hands-on team projects to enterprise software",
     contactTitle: "Let's work together",
     contactSubtitle: "I usually respond within 24 hours",
     contactDescription: "Have an interesting project, need architecture advice, or want to improve a system? Let's talk.",
@@ -320,6 +312,110 @@ const COPY = {
     allRightsReserved: "All rights reserved.",
   },
 } as const;
+
+type ExperienceProject = {
+  name: string;
+  href: string;
+  linkLabel: string;
+};
+
+type ExperienceEntry = {
+  period: string;
+  role: string;
+  organization: string;
+  description: string;
+  technologies: string[];
+  projects?: ExperienceProject[];
+};
+
+const EXPERIENCE = {
+  vi: [
+    {
+      period: "2026",
+      role: "Lập trình viên",
+      organization: "FPT Telecom · ISC – Trung tâm Hệ thống thông tin",
+      description: "Phát triển API và giao diện web, tập trung xây dựng các tính năng với Nuxt và Vue.",
+      technologies: ["Nuxt", "Vue", "API"],
+    },
+    {
+      period: "2025",
+      role: "Lập trình ứng dụng di động",
+      organization: "Ứng dụng đặt lịch salon · Dự án nhóm",
+      description: "Phát triển ứng dụng đặt lịch bằng Flutter, tích hợp Firebase Authentication và luồng đặt lịch cho khách hàng.",
+      technologies: ["Flutter", "Firebase Authentication"],
+    },
+    {
+      period: "2024",
+      role: "Lập trình viên Web MVC",
+      organization: "Website mua sắm sách điện tử · Dự án nhóm",
+      description: "Xây dựng website bán sách theo mô hình MVC, tích hợp thanh toán MoMo, VNPay và chức năng quản lý đơn hàng.",
+      technologies: ["MVC", "MoMo", "VNPay"],
+    },
+    {
+      period: "2023",
+      role: "UI/UX & Full-stack Developer",
+      organization: "Website đặt lịch cắt tóc · Dự án nhóm",
+      description: "Thiết kế giao diện, tối ưu trải nghiệm đặt lịch và phát triển website với React cùng Node.js.",
+      technologies: ["UI/UX", "React", "Node.js"],
+    },
+    {
+      period: "2022",
+      role: "Phát triển Web & Ứng dụng Desktop",
+      organization: "Swebi Coffee · Phần mềm quản lý thư viện",
+      description: "Xây dựng website giới thiệu và bán hàng cho Swebi Coffee; đồng thời phát triển phần mềm quản lý thư viện bằng C#.",
+      technologies: ["E-commerce", "C#", "Desktop App"],
+    },
+  ],
+  en: [
+    {
+      period: "2026",
+      role: "Software Developer",
+      organization: "FPT Telecom · ISC – Information Systems Center",
+      description: "Develop APIs and web interfaces, building product features with Nuxt and Vue.",
+      technologies: ["Nuxt", "Vue", "APIs"],
+    },
+    {
+      period: "2025",
+      role: "Mobile App Developer",
+      organization: "Salon Booking App · Team project",
+      description: "Developed a booking app with Flutter, integrating Firebase Authentication and the customer appointment flow.",
+      technologies: ["Flutter", "Firebase Authentication"],
+    },
+    {
+      period: "2024",
+      role: "Web MVC Developer",
+      organization: "E-book Shopping Website · Team project",
+      description: "Built an MVC-based book store with MoMo and VNPay payment integration and order management.",
+      technologies: ["MVC", "MoMo", "VNPay"],
+    },
+    {
+      period: "2023",
+      role: "UI/UX & Full-stack Developer",
+      organization: "Hair Salon Booking Website · Team project",
+      description: "Designed the user experience and developed a salon booking website with React and Node.js.",
+      technologies: ["UI/UX", "React", "Node.js"],
+    },
+    {
+      period: "2022",
+      role: "Web & Desktop Application Developer",
+      organization: "Swebi Coffee · Library Management Software",
+      description: "Built a brand and e-commerce website for Swebi Coffee, plus a C# desktop application for library management.",
+      technologies: ["E-commerce", "C#", "Desktop App"],
+      projects: [
+        {
+          name: "Swebi Coffee",
+          href: "https://github.com/hoangnhan19032004/Web_CuaHangCafe_MainSwebi",
+          linkLabel: "Swebi Coffee source",
+        },
+        {
+          name: "Library Management",
+          href: "https://github.com/hoangnhan19032004/QLTV",
+          linkLabel: "QLTV source",
+        },
+      ],
+    },
+  ],
+} satisfies Record<Locale, ExperienceEntry[]>;
 
 function SectionTitle({
   icon: Icon,
@@ -419,7 +515,7 @@ type AssistantVoiceState = "idle" | "speaking" | "ended" | "unsupported" | "erro
 type AssistantSceneBounds = Pick<DOMRect, "left" | "top" | "width" | "height">;
 
 const PORTFOLIO_NARRATION = {
-  vi: "Xin chào, mình là trợ lý ảo của Hoàng Nhân. Đây là portfolio của Hoàng Nhân, một lập trình viên Full-Stack tại Thành phố Hồ Chí Minh. Bạn có thể khám phá các dự án tiêu biểu, kỹ năng và công nghệ như React, Next.js, Node.js, .NET và SQL. Nếu bạn đang tìm người cùng phát triển một sản phẩm mới, hãy xem các case study và gửi lời nhắn qua phần Liên hệ. Chúc bạn có trải nghiệm thú vị!",
+  vi: "Xin chào! Mình là trợ lý ảo của Hoàng Nhân. Chào mừng bạn đến với trang giới thiệu cá nhân của Hoàng Nhân, một lập trình viên phát triển cả giao diện lẫn hệ thống, tại Thành phố Hồ Chí Minh. Bạn có thể khám phá các dự án tiêu biểu, kỹ năng, và những công nghệ như React, Next.js, Node.js, Dot Net, và SQL. Nếu bạn đang tìm người cùng xây dựng một sản phẩm mới, hãy xem các dự án và gửi lời nhắn qua mục Liên hệ. Chúc bạn có một trải nghiệm thật thú vị!",
   en: "Hello, I'm Hoang Nhan's virtual assistant. Welcome to the portfolio of Hoang Nhan, a Full-Stack Developer based in Ho Chi Minh City. Explore selected projects, skills, and technologies including React, Next.js, Node.js, .NET, and SQL. If you're looking for a developer to build something new with, take a look at the project case studies and get in touch through the Contact section. Enjoy exploring!",
 } satisfies Record<Locale, string>;
 
@@ -488,7 +584,7 @@ function startAssistantIntroduction(locale: Locale, sceneBounds: AssistantSceneB
   window.speechSynthesis.cancel();
   const utterance = new SpeechSynthesisUtterance(PORTFOLIO_NARRATION[locale]);
   utterance.lang = locale === "vi" ? "vi-VN" : "en-US";
-  utterance.rate = 0.94;
+  utterance.rate = locale === "vi" ? 0.9 : 0.94;
   utterance.pitch = 1;
   utterance.onstart = () => {
     if (assistantSpeechRequestId === requestId) updateAssistantIntroduction({ voiceState: "speaking" });
@@ -1025,9 +1121,6 @@ function Hero({ locale }: { locale: Locale }) {
                 <footer className="skills-dashboard-footer">
                   <span className="skills-footer-signal" />
                   <span>{copy.skillsModules}</span>
-                  <span className="skills-card-flip-hint">
-                    {locale === "vi" ? "NHẤN ĐỂ GẶP TRỢ LÝ AI" : "TAP TO MEET AI"}
-                  </span>
                   <span className="skills-footer-code">HN · 0{SKILLS.length}</span>
                 </footer>
               </CardContent>
@@ -1382,18 +1475,7 @@ function Projects({ locale }: { locale: Locale }) {
 function Experience({ locale }: { locale: Locale }) {
   const copy = COPY[locale];
   const prefersReducedMotion = useReducedMotion();
-  const items = [
-    {
-      time: copy.experienceNow,
-      title: "Full-Stack Developer",
-      desc: copy.experienceNowDescription,
-    },
-    {
-      time: copy.experiencePrevious,
-      title: "Frontend Engineer",
-      desc: copy.experiencePreviousDescription,
-    },
-  ];
+  const items: ExperienceEntry[] = EXPERIENCE[locale];
 
   return (
     <section id="experience" className="portfolio-section experience-section relative py-16 md:py-20">
@@ -1409,7 +1491,7 @@ function Experience({ locale }: { locale: Locale }) {
           <div className="space-y-6">
             {items.map((it, index) => (
               <motion.div
-                key={it.title}
+                key={`${it.period}-${it.role}`}
                 className="relative"
                 initial={prefersReducedMotion ? false : { opacity: 0, x: 18 }}
                 whileInView={{ opacity: 1, x: 0 }}
@@ -1419,11 +1501,36 @@ function Experience({ locale }: { locale: Locale }) {
                 <div className="absolute -left-[7px] top-2 z-10 h-3.5 w-3.5 rounded-full bg-sky-400 shadow-[0_0_15px_rgba(56,189,248,0.9)]" />
                 <Card className="experience-card relative z-10 ml-4 border border-white/10 bg-slate-900/60 backdrop-blur-sm">
                   <CardContent className="p-5">
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <h4 className="text-lg font-semibold text-white">{it.title}</h4>
-                      <span className="text-xs text-slate-300">{it.time}</span>
+                    <div className="flex flex-wrap items-start justify-between gap-3">
+                      <div className="min-w-0">
+                        <p className="experience-organization">{it.organization}</p>
+                        <h4 className="mt-1 text-lg font-semibold text-white">{it.role}</h4>
+                      </div>
+                      <span className="experience-period">{it.period}</span>
                     </div>
-                    <p className="mt-2 text-sm leading-6 text-slate-300">{it.desc}</p>
+                    <p className="experience-description">{it.description}</p>
+                    <div className="experience-tech-stack" aria-label={locale === "vi" ? "Công nghệ sử dụng" : "Technologies used"}>
+                      {it.technologies.map((technology) => (
+                        <span className="experience-tech-tag" key={technology}>{technology}</span>
+                      ))}
+                    </div>
+                    {it.projects && (
+                      <div className="experience-project-links">
+                        {it.projects.map((project) => (
+                          <a
+                            className="experience-project-link"
+                            href={project.href}
+                            key={project.href}
+                            target="_blank"
+                            rel="noreferrer"
+                          >
+                            <Github aria-hidden="true" className="h-4 w-4" />
+                            {project.linkLabel}
+                            <ExternalLink aria-hidden="true" className="h-3.5 w-3.5" />
+                          </a>
+                        ))}
+                      </div>
+                    )}
                   </CardContent>
                 </Card>
               </motion.div>
@@ -2090,13 +2197,19 @@ function PortfolioEntry({
     const bounds = event.currentTarget.getBoundingClientRect();
     const x = ((event.clientX - bounds.left) / bounds.width - 0.5) * 18;
     const y = ((event.clientY - bounds.top) / bounds.height - 0.5) * -14;
+    const glowX = ((event.clientX - bounds.left) / bounds.width - 0.5) * 28;
+    const glowY = ((event.clientY - bounds.top) / bounds.height - 0.5) * 24;
     event.currentTarget.style.setProperty("--entry-tilt-x", `${x}deg`);
     event.currentTarget.style.setProperty("--entry-tilt-y", `${y}deg`);
+    event.currentTarget.style.setProperty("--entry-glow-x", `${glowX}px`);
+    event.currentTarget.style.setProperty("--entry-glow-y", `${glowY}px`);
   };
 
   const resetScenePointer = (event: React.PointerEvent<HTMLDivElement>) => {
     event.currentTarget.style.setProperty("--entry-tilt-x", "0deg");
     event.currentTarget.style.setProperty("--entry-tilt-y", "0deg");
+    event.currentTarget.style.setProperty("--entry-glow-x", "0px");
+    event.currentTarget.style.setProperty("--entry-glow-y", "0px");
   };
 
   return (
@@ -2158,10 +2271,26 @@ function PortfolioEntry({
           onPointerMove={handleScenePointerMove}
           onPointerLeave={resetScenePointer}
         >
+          <div className="entry-visual-frame" />
+          <div className="entry-visual-label">
+            <span>INTERACTIVE SYSTEM</span>
+            <i />
+            <span>01 / 03</span>
+          </div>
+          <div className="entry-visual-status"><i /> LIVE RENDER</div>
           <div className="entry-visual-glow" />
           <div className="entry-grid-plane" />
           <div className="entry-orbit entry-orbit-one" />
           <div className="entry-orbit entry-orbit-two" />
+          <div className="entry-3d-object entry-3d-code">
+            <div className="entry-object-face"><Code2 /><span>CODE</span></div>
+          </div>
+          <div className="entry-3d-object entry-3d-cpu">
+            <div className="entry-object-face"><Cpu /><span>CORE</span></div>
+          </div>
+          <div className="entry-3d-object entry-3d-data">
+            <div className="entry-object-face"><Database /><span>DATA</span></div>
+          </div>
           <div className="entry-cube-shadow" />
           <div className="entry-cube-wrap">
             <div className="entry-cube">
@@ -2179,15 +2308,18 @@ function PortfolioEntry({
           <div className="entry-code-panel">
             <div className="entry-code-panel-header">
               <span><i /><i /><i /></span>
-              <span>experience.tsx</span>
+              <span>portfolio.tsx</span>
             </div>
             <div className="entry-code-line"><span>01</span><code><b>const</b> craft = <em>&quot;with intent&quot;</em>;</code></div>
             <div className="entry-code-line"><span>02</span><code><b>return</b> &lt;Experience /&gt;;</code></div>
           </div>
-          <span className="entry-tech-tag entry-tech-react">React.js</span>
-          <span className="entry-tech-tag entry-tech-next">Next.js</span>
-          <span className="entry-tech-tag entry-tech-css">CSS · 3D</span>
-          <div className="entry-scene-index"><span>01</span><i /> INTERACTIVE EXPERIENCE</div>
+          <div className="entry-tech-tags">
+            <span className="entry-tech-tag">React</span>
+            <span className="entry-tech-tag">Next.js</span>
+            <span className="entry-tech-tag">TypeScript</span>
+            <span className="entry-tech-tag">CSS · 3D</span>
+          </div>
+          <div className="entry-scene-index"><span>01</span><i /> DIGITAL EXPERIENCE</div>
         </div>
       </div>
 
