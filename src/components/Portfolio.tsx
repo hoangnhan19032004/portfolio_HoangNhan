@@ -515,7 +515,7 @@ type AssistantVoiceState = "idle" | "speaking" | "ended" | "unsupported" | "erro
 type AssistantSceneBounds = Pick<DOMRect, "left" | "top" | "width" | "height">;
 
 const PORTFOLIO_NARRATION = {
-  vi: "Xin chào! Mình là trợ lý ảo của Hoàng Nhân. Chào mừng bạn đến với trang giới thiệu cá nhân của Hoàng Nhân, một lập trình viên phát triển cả giao diện lẫn hệ thống, tại Thành phố Hồ Chí Minh. Bạn có thể khám phá các dự án tiêu biểu, kỹ năng, và những công nghệ như React, Next.js, Node.js, Dot Net, và SQL. Nếu bạn đang tìm người cùng xây dựng một sản phẩm mới, hãy xem các dự án và gửi lời nhắn qua mục Liên hệ. Chúc bạn có một trải nghiệm thật thú vị!",
+  vi: "Xin chào! Mình là trợ lý ảo của Hoàng Nhân. Chào mừng bạn đến với trang cá nhân của Hoàng Nhân, một lập trình viên ở Thành phố Hồ Chí Minh. Bạn có thể xem các dự án nổi bật, kỹ năng và công nghệ được sử dụng. Nếu muốn hợp tác, hãy xem mục Dự án và gửi lời nhắn qua phần Liên hệ. Chúc bạn có một trải nghiệm thật thú vị!",
   en: "Hello, I'm Hoang Nhan's virtual assistant. Welcome to the portfolio of Hoang Nhan, a Full-Stack Developer based in Ho Chi Minh City. Explore selected projects, skills, and technologies including React, Next.js, Node.js, .NET, and SQL. If you're looking for a developer to build something new with, take a look at the project case studies and get in touch through the Contact section. Enjoy exploring!",
 } satisfies Record<Locale, string>;
 
@@ -574,6 +574,23 @@ function updateAssistantIntroduction(patch: Partial<AssistantIntroductionSnapsho
   assistantIntroductionListeners.forEach((listener) => listener());
 }
 
+function getAssistantVoice(locale: Locale) {
+  const language = locale === "vi" ? "vi" : "en";
+  const localizedVoices = window.speechSynthesis.getVoices().filter((voice) => {
+    const voiceLanguage = voice.lang.toLowerCase().replace("_", "-");
+    return voiceLanguage === language || voiceLanguage.startsWith(`${language}-`);
+  });
+
+  if (locale === "vi") {
+    return localizedVoices.find((voice) => /hoaimy|female/i.test(voice.name))
+      ?? localizedVoices.find((voice) => voice.lang.toLowerCase().replace("_", "-") === "vi-vn")
+      ?? localizedVoices[0];
+  }
+
+  return localizedVoices.find((voice) => voice.lang.toLowerCase().replace("_", "-") === "en-us")
+    ?? localizedVoices[0];
+}
+
 function startAssistantIntroduction(locale: Locale, sceneBounds: AssistantSceneBounds | null) {
   if (!("speechSynthesis" in window) || typeof SpeechSynthesisUtterance === "undefined") {
     updateAssistantIntroduction({ open: true, locale, sceneBounds, voiceState: "unsupported" });
@@ -584,7 +601,9 @@ function startAssistantIntroduction(locale: Locale, sceneBounds: AssistantSceneB
   window.speechSynthesis.cancel();
   const utterance = new SpeechSynthesisUtterance(PORTFOLIO_NARRATION[locale]);
   utterance.lang = locale === "vi" ? "vi-VN" : "en-US";
-  utterance.rate = locale === "vi" ? 0.9 : 0.94;
+  const voice = getAssistantVoice(locale);
+  if (voice) utterance.voice = voice;
+  utterance.rate = locale === "vi" ? 0.86 : 0.94;
   utterance.pitch = 1;
   utterance.onstart = () => {
     if (assistantSpeechRequestId === requestId) updateAssistantIntroduction({ voiceState: "speaking" });
