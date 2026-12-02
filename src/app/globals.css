@@ -6848,163 +6848,253 @@ html:not(.dark) .skills-rope-hint {
   position: relative;
   z-index: 3;
   width: 360px;
-  height: 300px;
+  height: 350px;
   transform-style: preserve-3d;
 }
 
-.assistant-hologram {
+.assistant-projector-beam {
+  position: absolute;
+  z-index: 5;
+  top: 206px;
+  left: 0;
+  width: 150px;
+  height: 62px;
+  clip-path: polygon(77% 100%, 100% 0, 0 0);
+  background:
+    linear-gradient(180deg, rgba(103, 232, 249, 0.32), rgba(56, 189, 248, 0.08)),
+    radial-gradient(ellipse at 50% 0, rgba(224, 251, 255, 0.66), transparent 68%);
+  filter: drop-shadow(0 0 12px rgba(34, 211, 238, 0.78));
+  opacity: 0;
+  transform: scaleY(0.12);
+  transform-origin: 50% 100%;
+  animation: assistant-projector-beam-on 520ms ease-out 1.55s forwards;
+  pointer-events: none;
+}
+
+.assistant-projector-emitter {
+  position: absolute;
+  z-index: 6;
+  top: 257px;
+  left: 104px;
+  width: 24px;
+  height: 12px;
+  border: 1px solid rgba(186, 245, 255, 0.92);
+  border-radius: 50%;
+  background: radial-gradient(ellipse, #e0faff 0, #67e8f9 32%, rgba(34, 211, 238, 0.16) 74%);
+  box-shadow: 0 0 8px #67e8f9, 0 0 22px rgba(34, 211, 238, 0.9);
+  opacity: 0;
+  transform: scale(0.45);
+  animation: assistant-projector-emitter-on 360ms ease-out 1.35s forwards;
+  pointer-events: none;
+}
+
+.assistant-portrait-arrival {
+  position: absolute;
+  z-index: 7;
+  top: 32px;
+  left: 0;
+  transform-style: preserve-3d;
+}
+
+.assistant-portrait-card {
+  position: relative;
+  width: 150px;
+  height: 205px;
+  overflow: hidden;
+  border: 1px solid rgba(167, 243, 255, 0.72);
+  border-radius: 17px;
+  background: #071321;
+  box-shadow:
+    0 22px 48px rgba(1, 10, 28, 0.5),
+    0 0 28px rgba(34, 211, 238, 0.28),
+    inset 0 0 0 4px rgba(255, 255, 255, 0.08);
+  transform: perspective(900px) rotateY(-8deg) rotateX(2deg) translateZ(42px);
+  transform-style: preserve-3d;
+}
+
+.assistant-portrait-card::before,
+.assistant-portrait-card::after {
   position: absolute;
   z-index: 2;
-  top: 75px;
-  left: 8px;
-  width: 175px;
-  height: 130px;
-  overflow: hidden;
-  border: 1px solid rgba(123, 225, 255, 0.86);
-  border-radius: 7px;
-  background:
-    linear-gradient(115deg, rgba(9, 87, 164, 0.72), rgba(17, 151, 221, 0.2) 53%, rgba(32, 199, 255, 0.34)),
-    radial-gradient(ellipse at 30% 20%, rgba(142, 240, 255, 0.48), transparent 58%);
-  box-shadow:
-    0 0 28px rgba(14, 165, 233, 0.54),
-    inset 0 0 24px rgba(96, 224, 255, 0.26);
-  transform: perspective(560px) rotateY(18deg) rotateX(5deg) rotateZ(-8deg) translateZ(24px);
-  transform-style: preserve-3d;
-  animation: assistant-hologram-float 4s ease-in-out infinite;
-}
-
-.assistant-hologram::before,
-.assistant-hologram::after {
-  position: absolute;
   inset: 0;
   pointer-events: none;
   content: "";
 }
 
-.assistant-hologram::before {
+.assistant-portrait-card::before {
+  border: 1px solid rgba(224, 251, 255, 0.42);
+  border-radius: inherit;
   background:
-    linear-gradient(rgba(177, 245, 255, 0.14) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(177, 245, 255, 0.14) 1px, transparent 1px);
-  background-size: 15px 15px;
-  transform: translateZ(1px);
+    linear-gradient(135deg, rgba(103, 232, 249, 0.17), transparent 30% 72%, rgba(56, 189, 248, 0.15)),
+    linear-gradient(180deg, transparent 56%, rgba(2, 8, 23, 0.78));
+  box-shadow: inset 0 0 28px rgba(34, 211, 238, 0.12);
 }
 
-.assistant-hologram::after {
-  background: linear-gradient(180deg, transparent 48%, rgba(150, 244, 255, 0.1) 50%, transparent 52%);
-  background-size: 100% 7px;
-  opacity: 0.82;
+.assistant-portrait-card::after {
+  inset: -100% 0 auto;
+  height: 70%;
+  background: linear-gradient(180deg, transparent, rgba(186, 245, 255, 0.17), transparent);
+  transform: translateZ(2px);
+  animation: assistant-portrait-scan 5s ease-in-out infinite;
 }
 
-.assistant-hologram-toolbar {
+.assistant-portrait-image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 56%;
+  filter: saturate(0.88) contrast(1.05);
+  pointer-events: none;
+  user-select: none;
+}
+
+.assistant-portrait-glass {
   position: absolute;
-  top: 8px;
+  z-index: 1;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(115deg, rgba(224, 251, 255, 0.13), transparent 28%),
+    repeating-linear-gradient(180deg, rgba(219, 247, 255, 0.04) 0 1px, transparent 1px 5px);
+  mix-blend-mode: screen;
+}
+
+.assistant-portrait-name {
+  position: absolute;
+  z-index: 3;
+  color: #e0faff;
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.8);
+}
+
+.assistant-portrait-name {
   right: 9px;
+  bottom: 11px;
+  left: 9px;
   display: flex;
-  gap: 4px;
-}
-
-.assistant-hologram-toolbar i {
-  width: 4px;
-  height: 4px;
-  border-radius: 50%;
-  background: #d7fbff;
-  box-shadow: 0 0 7px #58dbff;
-}
-
-.assistant-hologram-lines {
-  position: absolute;
-  top: 14px;
-  left: 11px;
-  display: grid;
-  width: 35px;
+  align-items: center;
   gap: 5px;
 }
 
-.assistant-hologram-lines i {
-  height: 2px;
-  border-radius: 9px;
-  background: rgba(215, 250, 255, 0.8);
-  box-shadow: 0 0 5px rgba(90, 221, 255, 0.8);
-}
-
-.assistant-hologram-lines i:nth-child(2),
-.assistant-hologram-lines i:nth-child(5) {
-  width: 72%;
-}
-
-.assistant-hologram-lines i:nth-child(3) {
-  width: 86%;
-}
-
-.assistant-hologram-blueprint {
-  position: absolute;
-  right: 4px;
-  bottom: 5px;
-  width: 126px;
-  height: 78px;
-  overflow: visible;
-  fill: rgba(168, 244, 255, 0.28);
-  stroke: #b6f7ff;
-  stroke-width: 1;
-  filter: drop-shadow(0 0 4px rgba(66, 211, 255, 0.8));
-}
-
-.assistant-hologram-blueprint path:first-child {
-  fill: none;
-  stroke-width: 1.7;
-}
-
-.assistant-hologram-blueprint path:nth-child(2) {
-  fill: none;
-  stroke-opacity: 0.46;
-}
-
-.assistant-hologram-base {
-  position: absolute;
-  right: 15%;
-  bottom: -7px;
-  left: 15%;
-  height: 9px;
+.assistant-portrait-name i {
+  width: 6px;
+  height: 6px;
+  flex: 0 0 auto;
   border-radius: 50%;
-  background: rgba(62, 205, 255, 0.68);
-  filter: blur(4px);
-  transform: rotateX(68deg) translateZ(-10px);
+  background: #5eead4;
+  box-shadow: 0 0 9px rgba(94, 234, 212, 0.9);
+}
+
+.assistant-portrait-name b {
+  color: #67e8f9;
+}
+
+.assistant-portrait-orbit {
+  position: absolute;
+  z-index: 1;
+  top: 55px;
+  left: 40px;
+  width: 280px;
+  height: 238px;
+  border: 1px solid rgba(103, 232, 249, 0.26);
+  border-radius: 50%;
+  box-shadow: 0 0 18px rgba(34, 211, 238, 0.12);
+  pointer-events: none;
+  transform-style: preserve-3d;
+}
+
+.assistant-portrait-orbit-one {
+  transform: rotateY(62deg) rotateZ(-20deg) translateZ(12px);
+}
+
+.assistant-portrait-orbit-two {
+  border-color: rgba(129, 140, 248, 0.24);
+  transform: rotateY(-58deg) rotateZ(18deg) translateZ(-12px);
+}
+
+.assistant-portrait-platform {
+  position: absolute;
+  z-index: 2;
+  right: 24px;
+  bottom: 18px;
+  left: 30px;
+  height: 24px;
+  border: 1px solid rgba(103, 232, 249, 0.56);
+  border-radius: 50%;
+  background: radial-gradient(ellipse, rgba(34, 211, 238, 0.3), rgba(8, 47, 73, 0.18) 58%, transparent 72%);
+  box-shadow: 0 10px 28px rgba(34, 211, 238, 0.26);
+  transform: rotateX(68deg) translateZ(-12px);
 }
 
 .assistant-robot-art {
   position: absolute;
-  z-index: 3;
-  top: -2px;
-  left: 24px;
+  z-index: 4;
+  top: 48px;
+  left: 8px;
   display: block;
-  width: 420px;
+  width: 480px;
   max-width: none;
   height: auto;
   pointer-events: none;
   user-select: none;
-  filter: drop-shadow(10px 18px 22px rgba(1, 14, 35, 0.34));
+  filter: drop-shadow(8px 14px 18px rgba(1, 14, 35, 0.4));
 }
 
 .assistant-avatar-speaking .assistant-robot-art {
-  animation: assistant-robot-speaking 1.6s ease-in-out infinite;
+  animation: assistant-robot-speaking 1.8s ease-in-out infinite;
+}
+
+.assistant-avatar-speaking .assistant-portrait-card {
+  animation: assistant-portrait-speaking 1.8s ease-in-out infinite;
 }
 
 @keyframes assistant-robot-speaking {
   50% {
     filter:
-      drop-shadow(10px 18px 22px rgba(1, 14, 35, 0.34))
-      drop-shadow(0 0 14px rgba(56, 189, 248, 0.48));
+      drop-shadow(8px 14px 18px rgba(1, 14, 35, 0.4))
+      drop-shadow(0 0 12px rgba(56, 189, 248, 0.42));
   }
 }
 
-@keyframes assistant-hologram-float {
-  50% { transform: perspective(560px) rotateY(20deg) rotateX(6deg) rotateZ(-8deg) translate3d(0, -3px, 30px); }
+@keyframes assistant-portrait-speaking {
+  50% {
+    box-shadow:
+      0 22px 48px rgba(1, 10, 28, 0.5),
+      0 0 40px rgba(34, 211, 238, 0.46),
+      inset 0 0 0 4px rgba(255, 255, 255, 0.12);
+  }
+}
+
+@keyframes assistant-portrait-scan {
+  0%, 20% { transform: translateY(0); }
+  70%, 100% { transform: translateY(360%); }
+}
+
+@keyframes assistant-projector-beam-on {
+  to { opacity: 0.88; filter: drop-shadow(0 0 18px rgba(34, 211, 238, 0.86)); transform: scaleY(1); }
+}
+
+@keyframes assistant-projector-emitter-on {
+  to { opacity: 1; transform: scale(1); }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .assistant-hologram,
+  .assistant-portrait-card::after,
+  .assistant-projector-beam,
+  .assistant-projector-emitter,
+  .assistant-avatar-speaking .assistant-portrait-card,
   .assistant-avatar-speaking .assistant-robot-art {
     animation: none;
+  }
+
+  .assistant-projector-beam,
+  .assistant-projector-emitter {
+    opacity: 1;
+    transform: none;
   }
 }
 

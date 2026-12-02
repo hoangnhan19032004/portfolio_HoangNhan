@@ -735,24 +735,10 @@ function AssistantIntroExperience({
                   style={{
                     "--assistant-character-scale": Math.min(
                       sceneBounds ? sceneBounds.width / 360 : 1,
-                      sceneBounds ? sceneBounds.height / 300 : 1,
+                      sceneBounds ? sceneBounds.height / 350 : 1,
                     ) * 0.94,
                   } as React.CSSProperties}
                 >
-                  <div className="assistant-hologram" aria-hidden="true">
-                    <div className="assistant-hologram-toolbar"><i /><i /><i /></div>
-                    <div className="assistant-hologram-lines"><i /><i /><i /><i /><i /></div>
-                    <svg className="assistant-hologram-blueprint" viewBox="0 0 140 86">
-                      <path d="M9 65 34 44l19 11 25-31 23 23 28-29" />
-                      <path d="M11 75h119M17 15v60" />
-                      <circle cx="34" cy="44" r="3" />
-                      <circle cx="78" cy="24" r="3" />
-                      <circle cx="101" cy="47" r="3" />
-                      <path d="m73 64 11-11 11 11-11 11-11-11Zm-42-34 9-9 9 9-9 9-9-9Z" />
-                    </svg>
-                    <div className="assistant-hologram-base" />
-                  </div>
-
                   <Image
                     className="assistant-robot-art"
                     src="/images/assistant-robot-pixabay-9716649.png"
@@ -760,8 +746,37 @@ function AssistantIntroExperience({
                     width={640}
                     height={426}
                     draggable={false}
-                    sizes="420px"
+                    sizes="300px"
                   />
+
+                  <div className="assistant-projector-beam" aria-hidden="true" />
+                  <div className="assistant-projector-emitter" aria-hidden="true" />
+
+                  <motion.div
+                    className="assistant-portrait-arrival"
+                    initial={prefersReducedMotion ? false : { opacity: 0, y: -24, scale: 0.9 }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    transition={prefersReducedMotion
+                      ? { duration: 0 }
+                      : { duration: 0.85, delay: 2, ease: [0.22, 1, 0.36, 1] }}
+                  >
+                    <div className="assistant-portrait-card">
+                      <Image
+                        className="assistant-portrait-image"
+                        src="/images/hoang-nhan-portrait.webp"
+                        alt=""
+                        width={768}
+                        height={1365}
+                        draggable={false}
+                        sizes="160px"
+                      />
+                      <span className="assistant-portrait-glass" />
+                      <span className="assistant-portrait-name"><i /> HOÀNG NHÂN <b>·</b> DEVELOPER</span>
+                    </div>
+                  </motion.div>
+                  <div className="assistant-portrait-orbit assistant-portrait-orbit-one" />
+                  <div className="assistant-portrait-orbit assistant-portrait-orbit-two" />
+                  <div className="assistant-portrait-platform" />
                 </div>
               </motion.div>
             </div>
