@@ -1310,7 +1310,7 @@ function Projects({ locale }: { locale: Locale }) {
                 initial={prefersReducedMotion ? false : { opacity: 0, y: 18 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, amount: 0.16 }}
-                transition={prefersReducedMotion ? { duration: 0 } : { duration: 0.48, delay: index * 0.055, ease: [0.22, 1, 0.36, 1] }}
+                transition={prefersReducedMotion ? { duration: 0 } : { duration: 0.45, delay: Math.min(index * 0.04, 0.2), ease: [0.22, 1, 0.36, 1] }}
               >
                 <Card className="project-card group h-full overflow-hidden rounded-[26px] border border-white/10 bg-slate-900/60 transition-all duration-300 hover:-translate-y-1 hover:border-sky-400/40">
                   <button
@@ -1530,7 +1530,7 @@ function Experience({ locale }: { locale: Locale }) {
                 initial={prefersReducedMotion ? false : { opacity: 0, x: 18 }}
                 whileInView={{ opacity: 1, x: 0 }}
                 viewport={{ once: true, amount: 0.4 }}
-                transition={prefersReducedMotion ? { duration: 0 } : { duration: 0.5, delay: index * 0.12, ease: [0.22, 1, 0.36, 1] }}
+                transition={prefersReducedMotion ? { duration: 0 } : { duration: 0.45, delay: Math.min(index * 0.06, 0.24), ease: [0.22, 1, 0.36, 1] }}
               >
                 <div className="absolute -left-[7px] top-2 z-10 h-3.5 w-3.5 rounded-full bg-sky-400 shadow-[0_0_15px_rgba(56,189,248,0.9)]" />
                 <Card className="experience-card relative z-10 ml-4 border border-white/10 bg-slate-900/60 backdrop-blur-sm">
@@ -2369,6 +2369,7 @@ type PortfolioSection = "home" | "projects" | "experience" | "technologies" | "c
 
 export default function Portfolio({ initialSection }: { initialSection?: PortfolioSection }) {
   const router = useRouter();
+  const prefersReducedMotion = useReducedMotion();
   const [locale, setLocale] = React.useState<Locale>("vi");
   const [hasEntered, setHasEntered] = React.useState(Boolean(initialSection));
   const enterPortfolio = React.useCallback(() => {
@@ -2415,7 +2416,7 @@ export default function Portfolio({ initialSection }: { initialSection?: Portfol
           className="portfolio-shell min-h-dvh bg-slate-950 text-white selection:bg-sky-500/30 selection:text-white"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
-          transition={{ duration: 0.5 }}
+          transition={{ duration: prefersReducedMotion ? 0 : 0.45, ease: [0.22, 1, 0.36, 1] }}
         >
           <NavBar locale={locale} onLocaleChange={changeLocale} />
           <main className="relative">
