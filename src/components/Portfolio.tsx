@@ -347,7 +347,7 @@ const EXPERIENCE = {
   vi: [
     {
       period: "2026",
-      role: "Lập trình viên",
+      role: "Thực tập sinh Lập trình",
       organization: "FPT Telecom · ISC – Trung tâm Hệ thống thông tin",
       description: "Phát triển API và giao diện web, tập trung xây dựng các tính năng với Nuxt và Vue.",
       technologies: ["Nuxt", "Vue", "API"],
