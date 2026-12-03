@@ -5,6 +5,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import Lenis from "lenis";
 import {
   ArrowRight,
   ArrowUp,
@@ -170,6 +171,20 @@ const TECHNOLOGY_ROW_SIZES = [9, 8, 8, 7];
 const fadeIn = {
   hidden: { opacity: 0, y: 20 },
   show: { opacity: 1, y: 0, transition: { duration: 0.6 } },
+};
+
+const heroTextStagger = {
+  hidden: {},
+  show: { transition: { delayChildren: 0.08, staggerChildren: 0.11 } },
+};
+
+const heroTextReveal = {
+  hidden: { opacity: 0, y: 14 },
+  show: {
+    opacity: 1,
+    y: 0,
+    transition: { duration: 0.48, ease: [0.22, 1, 0.36, 1] },
+  },
 };
 
 const COPY = {
@@ -426,8 +441,18 @@ function SectionTitle({
   title: string;
   subtitle?: string;
 }) {
+  const prefersReducedMotion = useReducedMotion();
+
   return (
-    <div className="section-title mb-6 flex items-center gap-3">
+    <motion.div
+      className="section-title mb-6 flex items-center gap-3"
+      initial={prefersReducedMotion ? false : { opacity: 0, y: 14 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.65 }}
+      transition={prefersReducedMotion
+        ? { duration: 0 }
+        : { duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+    >
       <div className="section-title-icon section-icon rounded-2xl border border-white/10 bg-white/5 p-2 shadow-lg shadow-sky-500/10">
         <Icon className="h-5 w-5 text-sky-300" />
       </div>
@@ -435,7 +460,30 @@ function SectionTitle({
         <h2 className="text-xl font-semibold tracking-tight text-white">{title}</h2>
         {subtitle && <p className="-mt-0.5 text-sm text-slate-300">{subtitle}</p>}
       </div>
-    </div>
+    </motion.div>
+  );
+}
+
+function ScrollRevealSection({
+  id,
+  className,
+  children,
+}: React.PropsWithChildren<{ id: string; className: string }>) {
+  const prefersReducedMotion = useReducedMotion();
+
+  return (
+    <motion.section
+      id={id}
+      className={className}
+      initial={{ opacity: 0, y: 24 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.08 }}
+      transition={prefersReducedMotion
+        ? { duration: 0 }
+        : { duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
+    >
+      {children}
+    </motion.section>
   );
 }
 
@@ -789,11 +837,46 @@ function AssistantIntroExperience({
 
 function Hero({ locale }: { locale: Locale }) {
   const copy = COPY[locale];
+  const prefersReducedMotion = useReducedMotion();
+  const summary = locale === "vi" ? PROFILE.summary : PROFILE.summaryEn;
+  const summaryCharacters = Array.from(summary);
+  const [visibleSummaryCharacters, setVisibleSummaryCharacters] = React.useState(0);
+  const activeHeroTextStagger = prefersReducedMotion
+    ? { hidden: {}, show: { transition: { delayChildren: 0, staggerChildren: 0 } } }
+    : heroTextStagger;
+  const activeHeroTextReveal = prefersReducedMotion
+    ? {
+        hidden: heroTextReveal.hidden,
+        show: {
+          ...heroTextReveal.show,
+          transition: { duration: 0, ease: [0.22, 1, 0.36, 1] },
+        },
+      }
+    : heroTextReveal;
   const assistantIntroduction = React.useSyncExternalStore(
     subscribeToAssistantIntroduction,
     getAssistantIntroductionSnapshot,
     () => CLOSED_ASSISTANT_INTRODUCTION,
   );
+
+  React.useEffect(() => {
+    if (prefersReducedMotion) {
+      setVisibleSummaryCharacters(summaryCharacters.length);
+      return;
+    }
+
+    let visibleCharacters = 0;
+    setVisibleSummaryCharacters(0);
+    const intervalId = window.setInterval(() => {
+      visibleCharacters += 1;
+      setVisibleSummaryCharacters(visibleCharacters);
+      if (visibleCharacters >= summaryCharacters.length) {
+        window.clearInterval(intervalId);
+      }
+    }, 18);
+
+    return () => window.clearInterval(intervalId);
+  }, [prefersReducedMotion, summaryCharacters.length, summary]);
   const [portalRoot, setPortalRoot] = React.useState<HTMLElement | null>(null);
   const [skillsPullY, setSkillsPullY] = React.useState(0);
   const [isSkillsPulling, setIsSkillsPulling] = React.useState(false);
@@ -884,7 +967,7 @@ function Hero({ locale }: { locale: Locale }) {
 
   return (
     <>
-    <section id="home" className="portfolio-section hero-section relative overflow-hidden pb-20 pt-28 md:pt-32">
+    <ScrollRevealSection id="home" className="portfolio-section hero-section relative overflow-hidden pb-20 pt-28 md:pt-32">
       <div className="mx-auto max-w-6xl px-4">
         <motion.div
           variants={fadeIn}
@@ -892,26 +975,37 @@ function Hero({ locale }: { locale: Locale }) {
           animate="show"
           className="hero-layout grid min-w-0 grid-cols-1 items-center gap-10 md:grid-cols-[1.1fr_0.9fr]"
         >
-          <div className="hero-copy min-w-0">
-            <div className="hero-availability inline-flex items-center gap-2 rounded-full border border-sky-400/30 bg-sky-500/10 px-3 py-1 text-xs font-medium text-sky-200 shadow-lg shadow-sky-500/10">
+          <motion.div
+            className="hero-copy min-w-0"
+            variants={activeHeroTextStagger}
+            initial="hidden"
+            animate="show"
+          >
+            <motion.div variants={activeHeroTextReveal} className="hero-availability inline-flex items-center gap-2 rounded-full border border-sky-400/30 bg-sky-500/10 px-3 py-1 text-xs font-medium text-sky-200 shadow-lg shadow-sky-500/10">
               <Rocket className="h-3.5 w-3.5" />
               {copy.available}
-            </div>
+            </motion.div>
 
-            <h1 className="hero-title mt-5 break-words text-3xl font-black leading-tight tracking-tight text-white sm:text-4xl md:text-6xl">
+            <motion.h1 variants={activeHeroTextReveal} className="hero-title mt-5 break-words text-3xl font-black leading-tight tracking-tight text-white sm:text-4xl md:text-6xl">
               {copy.introduction} <span className="text-sky-400">{PROFILE.name}</span>
-            </h1>
+            </motion.h1>
 
-            <div className="hero-role mt-3 inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3 py-1 text-sm text-slate-200">
+            <motion.div variants={activeHeroTextReveal} className="hero-role mt-3 inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3 py-1 text-sm text-slate-200">
               <span className="h-2.5 w-2.5 rounded-full bg-emerald-400" />
               {PROFILE.role}
-            </div>
+            </motion.div>
 
-            <p className="hero-summary mt-5 max-w-2xl text-base leading-7 text-slate-300 md:text-lg">
-              {locale === "vi" ? PROFILE.summary : PROFILE.summaryEn}
-            </p>
+            <motion.p variants={activeHeroTextReveal} className="hero-summary mt-5 max-w-2xl text-base leading-7 text-slate-300 md:text-lg">
+              <span aria-hidden="true">
+                {summaryCharacters.slice(0, visibleSummaryCharacters).join("")}
+                {visibleSummaryCharacters < summaryCharacters.length && (
+                  <span className="hero-summary-caret" />
+                )}
+              </span>
+              <span className="sr-only">{summary}</span>
+            </motion.p>
 
-            <div className="hero-actions mt-8 flex flex-wrap gap-3">
+            <motion.div variants={activeHeroTextReveal} className="hero-actions mt-8 flex flex-wrap gap-3">
               <a href={`mailto:${PROFILE.email}`}>
                 <Button className="h-11 min-w-[132px] justify-center gap-2 rounded-full bg-sky-500 px-5 py-3 text-white shadow-lg shadow-sky-500/30 hover:bg-sky-400">
                   <Mail className="h-4 w-4" /> {copy.contactMe}
@@ -922,19 +1016,26 @@ function Hero({ locale }: { locale: Locale }) {
                   <FileText className="h-4 w-4" /> {copy.viewCv}
                 </Button>
               </a>
-            </div>
+            </motion.div>
 
-            <div className="hero-meta mt-7 flex flex-wrap items-center gap-4 text-sm text-slate-300">
+            <motion.div variants={activeHeroTextReveal} className="hero-meta mt-7 flex flex-wrap items-center gap-4 text-sm text-slate-300">
               <span className="hero-meta-item inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3 py-1.5">
                 <MapPin className="h-4 w-4 text-sky-300" /> {PROFILE.location}
               </span>
               <span className="hero-meta-item inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3 py-1.5">
                 <Phone className="h-4 w-4 text-sky-300" /> {PROFILE.phone}
               </span>
-            </div>
-          </div>
+            </motion.div>
+          </motion.div>
 
-          <div className="hero-visual relative">
+          <motion.div
+            className="hero-visual relative"
+            initial={prefersReducedMotion ? false : { opacity: 0, x: 18, scale: 0.98 }}
+            animate={{ opacity: 1, x: 0, scale: 1 }}
+            transition={prefersReducedMotion
+              ? { duration: 0 }
+              : { duration: 0.75, delay: 0.12, ease: [0.22, 1, 0.36, 1] }}
+          >
             <div className="absolute -left-6 top-8 h-24 w-24 rounded-full bg-sky-400/30 blur-3xl" />
             <div className="absolute -right-8 bottom-10 h-24 w-24 rounded-full bg-fuchsia-500/25 blur-3xl" />
 
@@ -1175,10 +1276,10 @@ function Hero({ locale }: { locale: Locale }) {
               </Card>
               </div>
             </div>
-          </div>
+          </motion.div>
         </motion.div>
       </div>
-    </section>
+    </ScrollRevealSection>
     {portalRoot && createPortal(
       <AssistantIntroExperience
         open={assistantIntroduction.open}
@@ -1254,7 +1355,7 @@ function Projects({ locale }: { locale: Locale }) {
   }, [selectedProject]);
 
   return (
-    <section id="projects" className="portfolio-section projects-section relative py-20">
+    <ScrollRevealSection id="projects" className="portfolio-section projects-section relative py-20">
       <div className="mx-auto max-w-6xl px-4">
         <SectionTitle icon={Code2} title={copy.projects} subtitle={copy.projectsSubtitle} />
 
@@ -1381,6 +1482,7 @@ function Projects({ locale }: { locale: Locale }) {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: prefersReducedMotion ? 0 : 0.2, ease: "easeOut" }}
+            data-lenis-prevent
             className="fixed inset-0 z-[60] flex items-center justify-center overflow-y-auto bg-slate-950/80 p-4 backdrop-blur-sm"
             onClick={(event) => {
               if (event.target === event.currentTarget) setSelectedProject(null);
@@ -1392,6 +1494,7 @@ function Projects({ locale }: { locale: Locale }) {
               aria-modal="true"
               aria-labelledby="project-dialog-title"
               tabIndex={-1}
+              data-lenis-prevent
               onKeyDown={handleDialogKeyDown}
               initial={{ opacity: 0, scale: prefersReducedMotion ? 1 : 0.96, y: prefersReducedMotion ? 0 : 16 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
@@ -1502,7 +1605,7 @@ function Projects({ locale }: { locale: Locale }) {
           </motion.div>
         )}
       </AnimatePresence>
-    </section>
+    </ScrollRevealSection>
   );
 }
 
@@ -1512,7 +1615,7 @@ function Experience({ locale }: { locale: Locale }) {
   const items: ExperienceEntry[] = EXPERIENCE[locale];
 
   return (
-    <section id="experience" className="portfolio-section experience-section relative py-16 md:py-20">
+    <ScrollRevealSection id="experience" className="portfolio-section experience-section relative py-16 md:py-20">
       <div className="mx-auto max-w-6xl px-4">
         <SectionTitle
           icon={Rocket}
@@ -1572,7 +1675,7 @@ function Experience({ locale }: { locale: Locale }) {
           </div>
         </div>
       </div>
-    </section>
+    </ScrollRevealSection>
   );
 }
 
@@ -1612,7 +1715,7 @@ function Technologies({ locale }: { locale: Locale }) {
   }
 
   return (
-    <section id="technologies" className="portfolio-section technologies-section relative py-16 md:py-20">
+    <ScrollRevealSection id="technologies" className="portfolio-section technologies-section relative py-16 md:py-20">
       <div className="mx-auto max-w-6xl px-4">
         <SectionTitle
           icon={Layers3}
@@ -1642,14 +1745,14 @@ function Technologies({ locale }: { locale: Locale }) {
           ))}
         </div>
       </div>
-    </section>
+    </ScrollRevealSection>
   );
 }
 
 function Contact({ locale }: { locale: Locale }) {
   const copy = COPY[locale];
   return (
-    <section id="contact" className="portfolio-section contact-section py-16 md:py-20">
+    <ScrollRevealSection id="contact" className="portfolio-section contact-section py-16 md:py-20">
       <div className="mx-auto max-w-6xl px-4">
         <Card className="contact-card relative isolate overflow-hidden rounded-[30px] border border-white/10 bg-slate-900/60 shadow-[0_20px_80px_rgba(14,165,233,0.15)]">
           <CardContent className="p-6 md:p-8">
@@ -1694,7 +1797,7 @@ function Contact({ locale }: { locale: Locale }) {
           </CardContent>
         </Card>
       </div>
-    </section>
+    </ScrollRevealSection>
   );
 }
 
@@ -1849,7 +1952,7 @@ function getLocalChatReply(message: string, locale: Locale) {
   return "Mình chưa có thông tin chính xác cho câu hỏi này. Bạn có thể viết rõ hơn một chút hoặc gửi câu hỏi cho Hoàng Nhân; mình sẽ xem và phản hồi trực tiếp trong chat.";
 }
 
-function ChatWidget({ locale }: { locale: Locale }) {
+function ChatWidget({ locale, onScrollToTop }: { locale: Locale; onScrollToTop: () => void }) {
   const warningDelay = 60_000;
   const idleTimeout = 180_000;
   const copy = COPY[locale];
@@ -2141,7 +2244,7 @@ function ChatWidget({ locale }: { locale: Locale }) {
           </div>
 
           {!questionSession ? <form onSubmit={startSession} className="space-y-3 p-5"><div><p className="text-sm font-semibold text-white">{copy.startConversation}</p><p className="mt-1 text-xs leading-5 text-slate-400">{copy.chatIntro}</p></div><input required value={visitorName} onChange={(event) => setVisitorName(event.target.value)} placeholder={copy.fullName} className="chat-input w-full rounded-xl border border-white/10 bg-white/5 px-3 py-2.5 text-sm text-white outline-none focus:border-sky-400/60" /><input required type="email" value={visitorEmail} onChange={(event) => setVisitorEmail(event.target.value)} placeholder={copy.emailAddress} className="chat-input w-full rounded-xl border border-white/10 bg-white/5 px-3 py-2.5 text-sm text-white outline-none focus:border-sky-400/60" /><Button type="submit" disabled={isLoading} className="w-full rounded-xl bg-sky-500 text-white">{isLoading ? copy.creatingSession : copy.startChat}</Button>{questionStatus && <p className="text-xs text-rose-300">{questionStatus}</p>}</form> : <>
-          <div className="chat-messages flex max-h-[min(55vh,420px)] min-h-[260px] flex-col gap-3 overflow-y-auto p-4">
+          <div data-lenis-prevent className="chat-messages flex max-h-[min(55vh,420px)] min-h-[260px] flex-col gap-3 overflow-y-auto p-4">
             {messages.map((message) => (
               message.role === "system" ? (
                 <p key={message.id} role="status" className="chat-system-notice mx-auto max-w-[92%] rounded-xl px-3 py-2 text-center text-xs leading-5">
@@ -2189,10 +2292,7 @@ function ChatWidget({ locale }: { locale: Locale }) {
       {showBackToTop && (
         <Button
           type="button"
-          onClick={() => {
-            const behavior = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
-            window.scrollTo({ top: 0, behavior });
-          }}
+          onClick={onScrollToTop}
           aria-label={copy.backToTop}
           title={copy.backToTop}
           className="back-to-top-button h-12 w-12 rounded-full border border-white/15 bg-slate-900/80 p-0 text-white shadow-xl shadow-slate-950/30 backdrop-blur-xl transition hover:-translate-y-1 hover:bg-sky-500"
@@ -2370,6 +2470,7 @@ type PortfolioSection = "home" | "projects" | "experience" | "technologies" | "c
 export default function Portfolio({ initialSection }: { initialSection?: PortfolioSection }) {
   const router = useRouter();
   const prefersReducedMotion = useReducedMotion();
+  const lenisRef = React.useRef<Lenis | null>(null);
   const [locale, setLocale] = React.useState<Locale>("vi");
   const [hasEntered, setHasEntered] = React.useState(Boolean(initialSection));
   const enterPortfolio = React.useCallback(() => {
@@ -2391,12 +2492,49 @@ export default function Portfolio({ initialSection }: { initialSection?: Portfol
   };
 
   React.useEffect(() => {
+    if (!hasEntered) return;
+
+    const lenis = new Lenis({
+      anchors: true,
+      autoRaf: true,
+      lerp: 0.1,
+      respectReducedMotion: true,
+      smoothWheel: true,
+      syncTouch: false,
+    });
+    lenisRef.current = lenis;
+
+    return () => {
+      lenis.destroy();
+      if (lenisRef.current === lenis) lenisRef.current = null;
+    };
+  }, [hasEntered]);
+
+  const scrollToTop = React.useCallback(() => {
+    if (lenisRef.current) {
+      lenisRef.current.scrollTo(0);
+      return;
+    }
+
+    window.scrollTo({
+      top: 0,
+      behavior: prefersReducedMotion ? "auto" : "smooth",
+    });
+  }, [prefersReducedMotion]);
+
+  React.useEffect(() => {
     if (!hasEntered || !initialSection) return;
     const frameId = window.requestAnimationFrame(() => {
-      document.getElementById(initialSection)?.scrollIntoView({
-        behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
-        block: "start",
-      });
+      const target = document.getElementById(initialSection);
+      if (!target) return;
+      if (lenisRef.current) {
+        lenisRef.current.scrollTo(target);
+      } else {
+        target.scrollIntoView({
+          behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
+          block: "start",
+        });
+      }
     });
     return () => window.cancelAnimationFrame(frameId);
   }, [hasEntered, initialSection]);
@@ -2426,7 +2564,7 @@ export default function Portfolio({ initialSection }: { initialSection?: Portfol
             <Technologies locale={locale} />
             <Contact locale={locale} />
           </main>
-          <ChatWidget locale={locale} />
+          <ChatWidget locale={locale} onScrollToTop={scrollToTop} />
           <Footer locale={locale} />
         </motion.div>
       )}
